@@ -1,0 +1,138 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Usuario {
+  id_usuario      Int     @id @default(autoincrement())
+  nombre_completo String  @db.VarChar(100)
+  rol             Int     @db.TinyInt // 1: Admin, 2: Empleado
+  correo          String  @unique @db.VarChar(100)
+  contrasena      String  @db.VarChar(255)
+  telefono        String? @db.VarChar(15)
+  activo          Boolean @default(true)
+
+  riegos  Riego[]
+  alertas Alerta[]
+}
+
+model ZonaInvernadero {
+  id_zona         Int     @id @default(autoincrement())
+  resumen_zona    String? @db.Text
+  prioridad_riego Int     @db.TinyInt
+
+  zonas_cultivos ZonaCultivo[]
+  riegos         Riego[]
+  alertas        Alerta[]
+}
+
+model Cultivo {
+  id_cultivo      Int     @id @default(autoincrement())
+  nombre_cultivo  String  @db.VarChar(50)
+  humedad_min_req Float
+  humedad_max_req Float
+  info_cultivo    String? @db.Text
+
+  // Relaciones virtuales
+  zonas_cultivos ZonaCultivo[]
+}
+
+// --------------------------------------------------
+// TABLAS DEPENDIENTES E INTERMEDIAS
+// --------------------------------------------------
+
+model ZonaCultivo {
+  id_zona_cultivo Int @id @default(autoincrement())
+  id_zona         Int
+  id_cultivo      Int
+
+  // Relaciones (Claves Foráneas)
+  zona_invernadero    ZonaInvernadero @relation(fields: [id_zona], references: [id_zona])
+  cultivo Cultivo         @relation(fields: [id_cultivo], references: [id_cultivo])
+
+  // Relaciones inversas (Hardware instalado en este cultivo específico)
+  sensores Sensor[]
+  valvulas Valvula[]
+}
+
+model Sensor {
+  id_sensor       Int @id
+  id_zona_cultivo Int
+  nivel_humedad Float
+  estado_sensor   Int @db.TinyInt // 1: Operativo, 2: Falla, etc.
+
+  // Relaciones
+  zona_cultivo ZonaCultivo      @relation(fields: [id_zona_cultivo], references: [id_zona_cultivo])
+  lecturas     LecturaHumedad[]
+  alertas      Alerta[]
+}
+
+model Valvula {
+  id_valvula      Int   @id
+  id_zona_cultivo Int
+  lpm             Float
+  estado_valvula  Int   @db.TinyInt
+
+  // Relaciones
+  zona_cultivo ZonaCultivo @relation(fields: [id_zona_cultivo], references: [id_zona_cultivo])
+  riegos       Riego[]
+  alertas      Alerta[]
+}
+//si despues hay que volver a usar el autoincrement, escribir los default(auto...) al lado de los id
+//Para aplicar el cambio directo en phpMyAdmin / MySQL:
+//npx prisma db push
+
+
+// --------------------------------------------------
+// TABLAS DE HISTORIAL Y REGISTROS
+// --------------------------------------------------
+
+model LecturaHumedad {
+  id_lectura         Int      @id @default(autoincrement())
+  id_sensor          Int
+  porcentaje_humedad Float
+  fecha_hora         DateTime @default(now())
+
+  // Relaciones
+  sensor Sensor @relation(fields: [id_sensor], references: [id_sensor])
+}
+
+model Riego {
+  id_riego           Int       @id @default(autoincrement())
+  id_zona            Int?
+  id_valvula         Int?
+  id_usuario         Int?
+  volumen_agua       Float?
+  tipo_activacion    Int       @default(1) // 1: Manual, 2: Automático
+  fecha_hora_inicio  DateTime  @default(now())
+  fecha_hora_termino DateTime?
+
+  zona    ZonaInvernadero? @relation(fields: [id_zona], references: [id_zona], onDelete: SetNull)
+  valvula Valvula?         @relation(fields: [id_valvula], references: [id_valvula], onDelete: SetNull)
+  usuario Usuario?         @relation(fields: [id_usuario], references: [id_usuario], onDelete: SetNull)
+}
+
+model Alerta {
+  id_alerta     Int      @id @default(autoincrement())
+  id_usuario    Int
+  id_zona       Int?
+  id_sensor     Int?
+  id_valvula    Int?
+  tipo_anomalia String
+  mensaje       String   @db.Text
+  fecha_hora    DateTime @default(now())
+
+  usuario Usuario          @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+  zona    ZonaInvernadero? @relation(fields: [id_zona], references: [id_zona], onDelete: SetNull)
+  sensor  Sensor?          @relation(fields: [id_sensor], references: [id_sensor], onDelete: SetNull)
+  valvula Valvula?         @relation(fields: [id_valvula], references: [id_valvula], onDelete: SetNull)
+}

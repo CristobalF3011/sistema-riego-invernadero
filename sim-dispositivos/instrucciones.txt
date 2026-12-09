@@ -1,0 +1,5 @@
+-Después de abrir el proyecto en el vs dale ctrl shift n para abrir 2 ventanas nuevas.
+
+-En cada ventana abre los folders, puede que se vean vacíos pero abrelos igual.
+
+-En cada código esta escrito como funciona y al fondo el comando para la terminal en powershell para hecharlos a andar.

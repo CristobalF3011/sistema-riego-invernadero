@@ -1,0 +1,53 @@
+Aquí tienes la lista completa de verificaciones y reglas implementadas en el sistema, organizada por módulo y rol para que puedas ir chequeándola punto por punto durante tu revisión con los profesores.
+
+1. Control de Roles y Permisos (Administrador vs. Empleado)
+
+• Acceso exclusivo de Administrador (rol: 1):
+	• Cultivos (cultivos.vue): Solo un Administrador ve el botón para agregar, editar o eliminar cultivos y sus umbrales base.
+	• Igualar Umbrales de Zona (riego.vue): La tarjeta completa de Igualar Umbrales de Zona (y sus endpoints /api/riego/umbrales y /api/riego/restaurar) se oculta y bloquea para Empleados.
+	• Exportar CSV (reporte.vue): El botón Exportar CSV solo aparece y funciona para Administradores en las 3 pestañas (Historial de Riegos, Historial de Alertas y Reporte de Consumo de Agua).
+	• Eliminar Historial de Riegos (reporte.vue): El botón Eliminar filtrados dentro de Historial de Riegos (y su endpoint DELETE) solo es visible y ejecutable por Administradores.
+• Acceso operativo de Empleado (rol: 2) y Administrador (rol: 1):
+	• Control de Riego: Ambos roles pueden iniciar y detener tanto el Riego Automático como el Riego Manual Puntual por zona.
+	• Gestión de Dispositivos (dispositivos.vue): Ambos roles pueden vincular dispositivos detectados, cambiar su zona-cultivo asignada y desvincular hardware.
+	• Limpieza de Alertas (reporte.vue): Ambos roles pueden eliminar registros filtrados en Historial de Alertas tras atender una falla en terreno.
+
+2. Gestión de Riego y Validaciones de Estado (riego.vue)
+
+• Riego Automático Global:
+	• Al presionar "Iniciar": Enciende todos los sensores apagados (estado_sensor: 0 -> 1) y muestra una notificación verde de confirmación.
+	• Si se vuelve a presionar "Iniciar" estando ya activo: Muestra un aviso informativo azul ("El riego automático ya está iniciado") sin duplicar acciones.
+	• Al presionar "Detener": Abre un modal preguntando si desea cerrar válvulas dejando sensores activos o apagar todo, calcula el consumo de agua (volumen_agua) de las válvulas que estaban abiertas y muestra un aviso naranja de detención.
+	• Si se vuelve a presionar "Detener" estando ya detenido: Muestra un aviso informativo azul ("El sistema ya está detenido").
+• Riego Manual Puntual por Zona:
+	• Al presionar "Activar Riego" en una zona: Enciende los sensores de esa zona (estado_sensor: 1), abre sus válvulas operativas (estado_valvula: 1), crea el registro en la tabla Riego como Manual (tipo_activacion: 1) y muestra confirmación verde.
+	• Si la zona ya está regando: Muestra un aviso azul ("Zona ya activa") y no crea registros duplicados en los reportes.
+	• Al presionar "Detener Riego" en una zona: Cierra solo las válvulas de esa zona, calcula y guarda los litros consumidos (volumen_agua) y apaga los sensores de esa zona. Si la zona ya estaba detenida, muestra "Zona ya detenida".
+• Igualar y Restaurar Umbrales (Solo Admin):
+	• Al igualar humedades: Valida que la humedad mínima sea menor que la máxima, aplica los nuevos límites a todos los cultivos de esa zona y muestra confirmación verde.
+	• Al restaurar umbral: Devuelve la zona-cultivo a los valores originales registrados en la tabla Cultivo.
+
+3. Automatización IoT, Promedios y Alertas (senal.post.ts e index.get.ts)
+
+• Algoritmo de promedios por zona: Si una zona-cultivo tiene 2 o más sensores operativos, el sistema promedia sus lecturas antes de abrir o cerrar válvulas, evitando activaciones falsas por una lectura aislada.
+• Cierre automático y cálculo de consumo: Cuando la humedad promedio alcanza el umbral máximo configurado, cierra la válvula (estado_valvula: 0) y guarda en MySQL los litros consumidos (minutos × LPM).
+• Generación automática de alertas en la BD:
+	• Variación extrema de humedad: Si un sensor registra un salto brusco (>= 25% entre lecturas) o niveles críticos (<= 10% sequía o >= 95% exceso).
+	• Falla de válvula / sin flujo: Si el simulador de válvula reporta 0 LPM (estado_valvula: 2), cierra el riego abierto guardando los litros hasta ese instante y registra la alerta.
+	• Desconexión de hardware: Si un sensor o válvula deja de enviar señal por más de 10 segundos, pasa a estado Falla / Sin señal (2) y registra una alerta automática sin duplicarla dentro de 2 minutos.
+
+4. Dispositivos IoT e Integridad del Historial (dispositivos.vue)
+
+• Detección en línea y bloqueo de duplicados: Detecta simuladores nuevos en red y bloquea tanto en el selector como en el servidor (HTTP 409) intentar vincular un ID de sensor o válvula que ya exista.
+• Popup de confirmación en acciones: Antes de ejecutar Cambiar zona cultivo o Desvincular, muestra un modal con la advertencia: "¿Está seguro de...? Antes de tomar esta acción se sugiere crear un reporte del dispositivo asignado a esta zona cultivo".
+• Preservación del historial al desvincular: Al eliminar una válvula o sensor, las claves foráneas en Riego y Alerta pasan a NULL (onDelete: SetNull), manteniendo intactos los litros consumidos, fechas y eventos en reporte.vue (mostrando "Válvula eliminada").
+
+5. Reportes e Historial (reporte.vue)
+
+• 3 Vistas integradas con filtros compartidos (Zona, Tipo de Activación, Desde y Hasta):
+	1. Historial de Riegos: Detalla ID, zona, válvula, tipo (Manual/Automático), responsable, inicio, término y litros consumidos.
+	2. Historial de Alertas: Lista anomalías detectadas con fecha, tipo, dispositivo/zona afectada y descripción.
+	3. Reporte de Consumo de Agua: Muestra tarjetas KPI (Consumo Total Filtrado, Riegos Finalizados y Promedio por Riego) y tabla de desglose acumulado por zona.
+• Eliminación controlada de registros: En Historial de Alertas (todos los roles) y en Historial de Riegos (solo Admin), exige tener al menos 1 filtro seleccionado antes de permitir borrar registros, evitando borrados accidentales de toda la base de datos.
+• Exportación CSV compatible con Excel: Descarga los datos filtrados de cualquiera de las 3 pestañas con codificación UTF-8 (\uFEFF) para visualizar tildes y eñes correctamente.
+Si quieres, también podemos armar un guion de 3 minutos paso a paso (qué abrir primero, qué número escribir en sensor.mjs y valvula.mjs, y qué mostrar con cada usuario) para que la demostración en vivo frente a los profesores salga impecable.

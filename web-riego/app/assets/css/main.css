@@ -1,0 +1,234 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+
+  /* Paleta de colores cris*/
+  --color-brand-bg: #fcf9ea; /* Crema suave (para fondo general?) */
+  --color-brand-surface: #ffffff; /* Fondo de tarjetas*/
+  --color-brand-border: #a8bba3; /* Verde claro para divisiones */
+
+  --color-brand-green: #97a87a; /* Verde oscuro (primario) */
+  --color-brand-blue: #a8bba3; /* Verde claro () */
+  --color-brand-amber: #db9558; /* Naranja para acentos () */
+  --color-brand-red: #dc2626; /* Rojo estandar (para errorer/fallas) */
+  --color-brand-muted: #64748b;
+  --color-brand-text: #0f172a;
+}
+
+@layer base {
+  :root {
+    --ui-primary: var(--color-brand-green);
+    --ui-success: var(--color-brand-green);
+    --ui-info: var(--color-brand-blue);
+    --ui-warning: var(--color-brand-amber);
+    --ui-error: var(--color-brand-red);
+
+    /* Escala Primaria (Verde Oscuro #97A87A) */
+    --ui-color-primary-50: color-mix(
+      in oklab,
+      var(--color-brand-green) 8%,
+      white
+    );
+    --ui-color-primary-100: color-mix(
+      in oklab,
+      var(--color-brand-green) 16%,
+      white
+    );
+    --ui-color-primary-200: color-mix(
+      in oklab,
+      var(--color-brand-green) 28%,
+      white
+    );
+    --ui-color-primary-300: color-mix(
+      in oklab,
+      var(--color-brand-green) 44%,
+      white
+    );
+    --ui-color-primary-400: color-mix(
+      in oklab,
+      var(--color-brand-green) 72%,
+      white
+    );
+    --ui-color-primary-500: var(--color-brand-green);
+    --ui-color-primary-600: color-mix(
+      in oklab,
+      var(--color-brand-green) 84%,
+      black
+    );
+    --ui-color-primary-700: color-mix(
+      in oklab,
+      var(--color-brand-green) 68%,
+      black
+    );
+    --ui-color-primary-800: color-mix(
+      in oklab,
+      var(--color-brand-green) 52%,
+      black
+    );
+    --ui-color-primary-900: color-mix(
+      in oklab,
+      var(--color-brand-green) 38%,
+      black
+    );
+    --ui-color-primary-950: color-mix(
+      in oklab,
+      var(--color-brand-green) 24%,
+      black
+    );
+
+    /* Escala Info (Verde Claro #A8BBA3) */
+    --ui-color-info-50: color-mix(in oklab, var(--color-brand-blue) 8%, white);
+    --ui-color-info-100: color-mix(
+      in oklab,
+      var(--color-brand-blue) 16%,
+      white
+    );
+    --ui-color-info-200: color-mix(
+      in oklab,
+      var(--color-brand-blue) 28%,
+      white
+    );
+    --ui-color-info-300: color-mix(
+      in oklab,
+      var(--color-brand-blue) 44%,
+      white
+    );
+    --ui-color-info-400: color-mix(
+      in oklab,
+      var(--color-brand-blue) 72%,
+      white
+    );
+    --ui-color-info-500: var(--color-brand-blue);
+    --ui-color-info-600: color-mix(
+      in oklab,
+      var(--color-brand-blue) 84%,
+      black
+    );
+    --ui-color-info-700: color-mix(
+      in oklab,
+      var(--color-brand-blue) 68%,
+      black
+    );
+    --ui-color-info-800: color-mix(
+      in oklab,
+      var(--color-brand-blue) 52%,
+      black
+    );
+    --ui-color-info-900: color-mix(
+      in oklab,
+      var(--color-brand-blue) 38%,
+      black
+    );
+    --ui-color-info-950: color-mix(
+      in oklab,
+      var(--color-brand-blue) 24%,
+      black
+    );
+
+    /* Escala Warning (Naranja #DB9558) */
+    --ui-color-warning-50: color-mix(
+      in oklab,
+      var(--color-brand-amber) 8%,
+      white
+    );
+    --ui-color-warning-100: color-mix(
+      in oklab,
+      var(--color-brand-amber) 16%,
+      white
+    );
+    --ui-color-warning-200: color-mix(
+      in oklab,
+      var(--color-brand-amber) 28%,
+      white
+    );
+    --ui-color-warning-300: color-mix(
+      in oklab,
+      var(--color-brand-amber) 44%,
+      white
+    );
+    --ui-color-warning-400: color-mix(
+      in oklab,
+      var(--color-brand-amber) 72%,
+      white
+    );
+    --ui-color-warning-500: var(--color-brand-amber);
+    --ui-color-warning-600: color-mix(
+      in oklab,
+      var(--color-brand-amber) 84%,
+      black
+    );
+    --ui-color-warning-700: color-mix(
+      in oklab,
+      var(--color-brand-amber) 68%,
+      black
+    );
+    --ui-color-warning-800: color-mix(
+      in oklab,
+      var(--color-brand-amber) 52%,
+      black
+    );
+    --ui-color-warning-900: color-mix(
+      in oklab,
+      var(--color-brand-amber) 38%,
+      black
+    );
+    --ui-color-warning-950: color-mix(
+      in oklab,
+      var(--color-brand-amber) 24%,
+      black
+    );
+
+    /* Escala Error (Rojo estructural) */
+    --ui-color-error-50: color-mix(in oklab, var(--color-brand-red) 8%, white);
+    --ui-color-error-100: color-mix(
+      in oklab,
+      var(--color-brand-red) 16%,
+      white
+    );
+    --ui-color-error-200: color-mix(
+      in oklab,
+      var(--color-brand-red) 28%,
+      white
+    );
+    --ui-color-error-300: color-mix(
+      in oklab,
+      var(--color-brand-red) 44%,
+      white
+    );
+    --ui-color-error-400: color-mix(
+      in oklab,
+      var(--color-brand-red) 72%,
+      white
+    );
+    --ui-color-error-500: var(--color-brand-red);
+    --ui-color-error-600: color-mix(
+      in oklab,
+      var(--color-brand-red) 84%,
+      black
+    );
+    --ui-color-error-700: color-mix(
+      in oklab,
+      var(--color-brand-red) 68%,
+      black
+    );
+    --ui-color-error-800: color-mix(
+      in oklab,
+      var(--color-brand-red) 52%,
+      black
+    );
+    --ui-color-error-900: color-mix(
+      in oklab,
+      var(--color-brand-red) 38%,
+      black
+    );
+    --ui-color-error-950: color-mix(
+      in oklab,
+      var(--color-brand-red) 24%,
+      black
+    );
+  }
+}
